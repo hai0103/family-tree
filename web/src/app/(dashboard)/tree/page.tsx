@@ -158,23 +158,30 @@ function MemberNode({
         )}
       </div>
 
-      {/* Children */}
-      {member.childrenIds.length > 0 && (
-        <>
-          {/* Vertical connector */}
-          <div className="w-0.5 h-8" style={{ background: 'var(--color-primary-200)' }} />
-          {/* Horizontal connector for multiple children */}
-          {member.childrenIds.length > 1 && (
-            <div className="h-0.5" style={{
-              background: 'var(--color-primary-200)',
-              width: `${Math.max((member.childrenIds.length - 1) * 200, 100)}px`,
-            }} />
-          )}
-          <div className="flex gap-8 mt-0">
-            {member.childrenIds
-              .filter(cid => tree.members[cid])
-              .sort((a, b) => (tree.members[a]?.birthOrder || 0) - (tree.members[b]?.birthOrder || 0))
-              .map(childId => (
+      {/* Children - filter out spouse nodes to avoid duplicates */}
+      {member.childrenIds.length > 0 && (() => {
+        const spouseIds = new Set(
+          Object.values(tree.members)
+            .filter(m => m.spouseId)
+            .map(m => m.spouseId!)
+        );
+        const childNodes = member.childrenIds
+          .filter(cid => tree.members[cid] && !spouseIds.has(cid))
+          .sort((a, b) => (tree.members[a]?.birthOrder || 0) - (tree.members[b]?.birthOrder || 0));
+        if (childNodes.length === 0) return null;
+        return (
+          <>
+            {/* Vertical connector */}
+            <div className="w-0.5 h-8" style={{ background: 'var(--color-primary-200)' }} />
+            {/* Horizontal connector for multiple children */}
+            {childNodes.length > 1 && (
+              <div className="h-0.5" style={{
+                background: 'var(--color-primary-200)',
+                width: `${Math.max((childNodes.length - 1) * 200, 100)}px`,
+              }} />
+            )}
+            <div className="flex gap-8 mt-0">
+              {childNodes.map(childId => (
                 <div key={childId} className="flex flex-col items-center">
                   <div className="w-0.5 h-4" style={{ background: 'var(--color-primary-200)' }} />
                   <MemberNode
@@ -188,9 +195,10 @@ function MemberNode({
                   />
                 </div>
               ))}
-          </div>
-        </>
-      )}
+            </div>
+          </>
+        );
+      })()}
     </div>
   );
 }
@@ -654,6 +662,16 @@ export default function TreePage() {
                   <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{selectedMember.dateOfBirth}</p>
                 </div>
               )}
+              {selectedMember.spouseId && selectedTree?.members[selectedMember.spouseId] && (
+                <div className="p-3 rounded-xl" style={{ background: '#FCE7F3' }}>
+                  <p className="text-xs font-medium mb-1 flex items-center gap-1" style={{ color: 'var(--color-text-muted)' }}>
+                    <Heart size={12} style={{ color: '#EC4899' }} /> Vợ/Chồng
+                  </p>
+                  <p className="text-sm font-medium" style={{ color: '#EC4899' }}>
+                    {selectedTree.members[selectedMember.spouseId].fullName}
+                  </p>
+                </div>
+              )}
               {selectedMember.isDeceased && selectedMember.dateOfDeath && (
                 <div className="p-3 rounded-xl" style={{ background: 'var(--color-danger-50)' }}>
                   <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>Ngày mất</p>
@@ -661,6 +679,12 @@ export default function TreePage() {
                   {selectedMember.dateOfDeathLunar && (
                     <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>Âm lịch: {selectedMember.dateOfDeathLunar}</p>
                   )}
+                </div>
+              )}
+              {selectedMember.notes && (
+                <div className="p-3 rounded-xl" style={{ background: 'var(--color-primary-50)' }}>
+                  <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>Danh xưng</p>
+                  <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{selectedMember.notes}</p>
                 </div>
               )}
               {selectedMember.linkedUserId && (

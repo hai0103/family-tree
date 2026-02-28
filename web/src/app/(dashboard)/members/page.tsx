@@ -300,6 +300,15 @@ function EditMemberModal({ member, onClose, onSave }: { member: Member; onClose:
   const [dateOfDeathLunar, setDateOfDeathLunar] = useState(member.dateOfDeathLunar || '');
   const [notes, setNotes] = useState(member.notes || '');
 
+  const titleOptions = [
+    '', 'Ông nội', 'Bà nội', 'Ông ngoại', 'Bà ngoại',
+    'Bố', 'Mẹ', 'Bác', 'Chú', 'Cô', 'Cậu', 'Dì',
+    'Anh', 'Chị', 'Em',
+    'Con trai', 'Con gái', 'Con dâu', 'Con rể',
+    'Cháu trai', 'Cháu gái', 'Chắt trai', 'Chắt gái',
+    'Chồng', 'Vợ',
+  ];
+
   const inputStyle = {
     background: 'var(--color-primary-50)',
     border: '1.5px solid var(--color-border)',
@@ -310,11 +319,15 @@ function EditMemberModal({ member, onClose, onSave }: { member: Member; onClose:
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
       <div className="relative glass-card p-6 w-full max-w-md animate-scale-in max-h-[90vh] overflow-y-auto" style={{ boxShadow: 'var(--shadow-xl)' }}>
+        {/* Header with close button */}
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-lg font-bold" style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)' }}>
             Chỉnh sửa thành viên
           </h3>
-          <button onClick={onClose} className="cursor-pointer" style={{ color: 'var(--color-text-muted)' }}><X size={20} /></button>
+          <button onClick={onClose} className="cursor-pointer p-1.5 rounded-lg transition-colors duration-200 hover:bg-gray-100"
+            style={{ color: 'var(--color-text-muted)' }}>
+            <X size={20} />
+          </button>
         </div>
 
         <form onSubmit={(e) => {
@@ -326,12 +339,39 @@ function EditMemberModal({ member, onClose, onSave }: { member: Member; onClose:
             <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} required
               className="w-full px-4 py-2.5 rounded-xl text-sm outline-none" style={inputStyle} />
           </div>
+
+          {/* Danh xưng selector */}
+          <div>
+            <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>Danh xưng</label>
+            <div className="relative">
+              <select
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl text-sm outline-none appearance-none cursor-pointer"
+                style={inputStyle}
+              >
+                <option value="">— Chọn danh xưng —</option>
+                {titleOptions.filter(t => t).map(title => (
+                  <option key={title} value={title}>{title}</option>
+                ))}
+              </select>
+              <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--color-text-muted)' }} />
+            </div>
+            {/* Allow custom input if not in list */}
+            {notes && !titleOptions.includes(notes) && (
+              <p className="text-xs mt-1" style={{ color: 'var(--color-primary)' }}>Danh xưng tùy chỉnh: {notes}</p>
+            )}
+            <input type="text" value={notes} onChange={e => setNotes(e.target.value)}
+              placeholder="Hoặc nhập danh xưng tùy chỉnh..."
+              className="w-full px-4 py-2 rounded-xl text-sm outline-none mt-2" style={inputStyle} />
+          </div>
+
           <div>
             <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>Giới tính</label>
             <div className="flex gap-3">
               {(['male', 'female'] as const).map(g => (
                 <button key={g} type="button" onClick={() => setGender(g)}
-                  className="flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer transition-all duration-200"
                   style={{
                     background: gender === g ? (g === 'male' ? 'var(--color-primary)' : '#EC4899') : 'var(--color-primary-50)',
                     color: gender === g ? 'white' : 'var(--color-text-secondary)',
@@ -368,16 +408,20 @@ function EditMemberModal({ member, onClose, onSave }: { member: Member; onClose:
               </div>
             </div>
           )}
-          <div>
-            <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>Ghi chú</label>
-            <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2}
-              className="w-full px-4 py-2.5 rounded-xl text-sm outline-none resize-none" style={inputStyle} />
+
+          {/* Action buttons */}
+          <div className="flex gap-3 pt-2">
+            <button type="button" onClick={onClose}
+              className="flex-1 py-3 rounded-xl text-sm font-semibold cursor-pointer transition-all duration-200"
+              style={{ color: 'var(--color-text-secondary)', border: '1.5px solid var(--color-border)', background: 'var(--color-bg-card)' }}>
+              Đóng
+            </button>
+            <button type="submit"
+              className="flex-1 py-3 rounded-xl text-sm font-semibold text-white cursor-pointer transition-all duration-200"
+              style={{ background: 'var(--color-primary)', boxShadow: '0 4px 14px rgba(8,145,178,0.3)' }}>
+              Lưu thay đổi
+            </button>
           </div>
-          <button type="submit"
-            className="w-full py-3 rounded-xl text-sm font-semibold text-white cursor-pointer"
-            style={{ background: 'var(--color-primary)', boxShadow: '0 4px 14px rgba(8,145,178,0.3)' }}>
-            Lưu thay đổi
-          </button>
         </form>
       </div>
     </div>
